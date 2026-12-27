@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Kage Line</title>
+<style>
+:root{--ink:#0c0b0d;--paper:#efe6d4;--ver:#c23a1e;--gold:#e6b45c;--mute:rgba(239,230,212,.72);--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",Georgia,serif;--sans:"Avenir Next","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);overflow:hidden;font-family:var(--sans);-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:max(28px,env(safe-area-inset-top)) max(6vw,20px) max(6vh,24px,env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;pointer-events:none}
+.scr.on{opacity:1;visibility:visible;pointer-events:auto}
+#title{background:linear-gradient(80deg,rgba(10,8,9,.80),rgba(10,8,9,.30) 45%,transparent 68%)}
+#over,#pause{background:linear-gradient(0deg,rgba(10,8,9,.88),rgba(10,8,9,.38) 60%,rgba(10,8,9,.12))}
+h1{font-family:var(--serif);font-weight:700;margin:0;font-size:clamp(52px,10.5vmin,128px);line-height:.95;letter-spacing:.01em;text-shadow:0 2px 28px rgba(0,0,0,.45)}
+h2{font-family:var(--serif);font-weight:700;margin:0 0 6px;font-size:clamp(36px,6.5vmin,72px);line-height:1}
+.lead{max-width:36ch;margin:16px 0 26px;font-size:clamp(15px,2.1vmin,19px);line-height:1.5;color:var(--paper)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 16px/1 var(--sans);color:var(--paper);background:rgba(20,16,16,.55);border:1px solid rgba(239,230,212,.32);border-radius:3px;padding:14px 20px;min-height:46px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:rgba(60,44,38,.75);border-color:rgba(239,230,212,.6)}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button.go{background:var(--ver);border-color:var(--ver);color:#fff6e8;font-size:19px;padding:17px 34px}button.go:hover{background:#d8492a}
+.keys{margin-top:26px;display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:14px;color:var(--mute);max-width:430px}.keys b{color:var(--paper);font-weight:600;white-space:nowrap}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;font-variant-numeric:tabular-nums}#hud.on{opacity:1}
+#tl{position:absolute;left:max(24px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));text-shadow:0 1px 8px rgba(0,0,0,.6)}#score{font:700 clamp(28px,5vmin,46px)/1 var(--serif)}#dist{margin-top:6px;font-size:15px;color:var(--paper)}
+#tr{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));display:flex;gap:16px;align-items:center;font:700 clamp(22px,3.8vmin,34px)/1 var(--serif);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#pb{pointer-events:auto;padding:0;width:46px;min-height:46px;display:grid;place-items:center}.mon{width:.95em;height:.95em;display:inline-block;vertical-align:-.12em;margin-right:.35em}
+#items{position:absolute;right:max(24px,env(safe-area-inset-right));top:calc(max(18px,env(safe-area-inset-top)) + 62px);display:grid;gap:6px;justify-items:end;font-size:14px}#items span{background:rgba(12,10,10,.6);padding:6px 10px;border-radius:3px}
+#foc{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(320px,56vw);text-align:center;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.8)}#fb{height:5px;background:rgba(12,10,10,.55);border-radius:3px;overflow:hidden;margin-top:7px}#fb i{display:block;height:100%;width:100%;background:var(--paper);transform-origin:0 50%;transform:scaleX(0)}#foc.full{color:var(--gold)}#foc.full #fb i{background:var(--gold)}
+#pops{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:grid;gap:4px;justify-items:center}.pop{font:700 clamp(20px,3.6vmin,32px)/1.2 var(--serif);text-shadow:0 2px 12px rgba(0,0,0,.7);animation:pp .95s ease-out both;white-space:nowrap}.pop b{color:var(--gold)}
+@keyframes pp{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+#load{background:var(--ink);justify-content:flex-end}#lt{color:var(--mute);margin:18px 0 12px;min-height:1.4em;font-size:16px}#lb{height:3px;background:rgba(239,230,212,.16);max-width:460px}#lb i{display:block;height:100%;background:var(--ver);width:0;transition:width .25s}
+dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 40px;margin:20px 0 28px}dt{grid-row:1;color:var(--mute);font-size:14px}dd{grid-row:2;margin:0;font:700 clamp(26px,4.8vmin,46px)/1.1 var(--serif);font-variant-numeric:tabular-nums}
+#why{color:var(--paper);margin:8px 0 0;font-size:17px;max-width:46ch;line-height:1.45}
+pre{white-space:pre-wrap;font-size:12px;color:var(--mute);max-height:40vh;overflow:auto;user-select:text}
+@media(max-width:600px),(max-height:480px){.keys{font-size:13px;margin-top:16px}.lead{margin:10px 0 16px}dl{gap:4px 24px}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.scr{transition:none}}
+</style></head><body>
+<canvas id="gl" aria-label="Game view"></canvas>
+<div id="hud"><div id="tl"><div id="score">0</div><div id="dist">0 m</div></div><div id="tr"><span><svg class="mon" viewBox="0 0 20 20" aria-hidden="true"><path fill="#e6b45c" fill-rule="evenodd" d="M10 0a10 10 0 1 0 0 20a10 10 0 0 0 0-20zM6.6 6.6h6.8v6.8H6.6z"/></svg><span id="cn">0</span></span><button id="pb" aria-label="Pause"><svg width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg></button></div><div id="items"></div><div id="pops" aria-live="polite"></div><div id="foc"><span id="fl">Focus</span><div id="fb"><i></i></div></div></div>
+<section class="scr on" id="load"><h1>Kage Line</h1><div id="lt" role="status">Starting</div><div id="lb"><i></i></div></section>
+<section class="scr" id="title"><h1>Kage Line</h1><p class="lead">Outrun the Shaolin and the rival clan along the last railway out of Kuroha.</p><div class="row"><button class="go" id="play">Run</button><button id="qual"></button><button id="snd"></button></div><div class="keys" id="keys"></div></section>
+<section class="scr" id="pause"><h2>Paused</h2><p class="lead">The line waits for you.</p><div class="row"><button class="go" id="res">Continue</button><button id="snd2"></button><button id="quit">End this run</button></div></section>
+<section class="scr" id="over"><h2 id="oh">You fell</h2><p id="why"></p><dl><dt>Score</dt><dd id="os"></dd><dt>Distance</dt><dd id="od"></dd><dt>Coins</dt><dd id="oc"></dd></dl><div class="row"><button class="go" id="again">Run again</button><button id="home">Back to title</button></div></section>
+<script>
+/*__CODE__*/
+</script></body></html>
